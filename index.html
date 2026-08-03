@@ -43,6 +43,11 @@
   .phone { color:#764ba2; font-weight:700; font-family:'Courier New',monospace;
            text-decoration:underline; cursor:pointer; }
   .nowrap { white-space:nowrap; }
+  #bgmBtn { position:fixed; right:16px; bottom:16px; z-index:50;
+            background:rgba(118,75,162,0.92); color:#fff; border:none; cursor:pointer;
+            font-family:inherit; font-size:15px; font-weight:700; padding:11px 16px;
+            border-radius:30px; box-shadow:0 6px 16px rgba(0,0,0,0.25); }
+  #bgmBtn:active { transform:translateY(1px); }
 
   .agenda { margin-top:26px; }
   .agenda-title { text-align:center; font-size:20px; font-weight:800; margin-bottom:16px; letter-spacing:-0.5px; }
@@ -127,6 +132,36 @@
   }
   document.getElementById('applyBtn').addEventListener('click', sendSMS);
   document.getElementById('phoneLink').addEventListener('click', sendSMS);
+</script>
+
+<!-- 배경음악 (YouTube, 15초부터 반복) -->
+<div id="bgm-player" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px;"></div>
+<button id="bgmBtn" aria-label="배경음악 켜기">🔈 배경음악</button>
+<script>
+  var YT_ID = "pZuW2CV0mXY", START = 15, ytPlayer = null, bgmOn = false;
+  var tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  function onYouTubeIframeAPIReady(){
+    ytPlayer = new YT.Player('bgm-player', {
+      videoId: YT_ID,
+      playerVars: { autoplay:1, controls:0, start:START, loop:1, playlist:YT_ID, playsinline:1, mute:1, rel:0 },
+      events: {
+        onReady: function(e){ e.target.mute(); e.target.seekTo(START); e.target.playVideo(); },
+        onStateChange: function(e){ if(e.data === YT.PlayerState.ENDED){ ytPlayer.seekTo(START); ytPlayer.playVideo(); } }
+      }
+    });
+  }
+  document.getElementById('bgmBtn').addEventListener('click', function(){
+    if(!ytPlayer){ return; }
+    if(!bgmOn){
+      ytPlayer.unMute(); ytPlayer.setVolume(55);
+      ytPlayer.seekTo(START); ytPlayer.playVideo();
+      bgmOn = true; this.textContent = '🔊 배경음악 끄기';
+    } else {
+      ytPlayer.mute(); bgmOn = false; this.textContent = '🔈 배경음악';
+    }
+  });
 </script>
 </body>
 </html>
